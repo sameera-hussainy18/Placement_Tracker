@@ -1,0 +1,215 @@
+/* -----------------------------------
+   GLOBAL PAGE STYLING
+--------------------------------------*/
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  background-color: #e8f1fc; /* very soft light blue */
+  margin: 0;
+  padding: 40px;
+  color: #1e1e1e; /* darkest grey text */
+}
+
+/* -----------------------------------
+   MAIN CONTAINER STYLING
+--------------------------------------*/
+.container {
+  width: 80%;
+  max-width: 1100px;
+  margin: auto;
+  background: #ffffff;
+  padding: 30px;
+  border-radius: 12px;
+  border: 2px solid #c8d8f2; /* soft blue border */
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+}
+
+/* -----------------------------------
+   DASHBOARD BOX SECTIONS
+--------------------------------------*/
+.section-box {
+  background: #ffffff;
+  border: 3px solid #b0c7e8; /* soft blue border */
+  margin: 30px 0;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+/* Section title strip */
+.section-title {
+  padding: 12px;
+  text-align: center;
+  font-size: 20px;
+  font-weight: bold;
+  background-color: #87b8f8;
+  color: #1e1e1e;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+/* -----------------------------------
+   HEADINGS
+--------------------------------------*/
+h1,
+h2,
+h3 {
+  text-align: center;
+  padding: 10px;
+  border-radius: 8px;
+  background-color: #87b8f8;
+  color: #1e1e1e;
+}
+
+/* -----------------------------------
+   FORM STYLING
+--------------------------------------*/
+form {
+  margin-top: 20px;
+  text-align: center;
+}
+
+label {
+  font-weight: 600;
+  display: block;
+  margin-bottom: 6px;
+  color: #1e1e1e;
+}
+
+/* Input fields */
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="date"],
+input[type="time"],
+select,
+textarea {
+  width: 60%;
+  padding: 12px;
+  border: 2px solid #b0c7e8;
+  border-radius: 6px;
+  margin-bottom: 16px;
+  font-size: 15px;
+  background-color: white;
+}
+
+/* -----------------------------------
+   BUTTONS
+--------------------------------------*/
+input[type="submit"],
+button,
+.btn {
+  width: auto;
+  padding: 12px 22px;
+  border: none;
+  border-radius: 6px;
+  background-color: #4e80c1; /* primary blue */
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: 0.2s ease;
+  margin-top: 10px;
+}
+
+input[type="submit"]:hover,
+button:hover,
+.btn:hover {
+  background-color: #3c6aa3; /* darker blue */
+}
+
+/* -----------------------------------
+   LINKS
+--------------------------------------*/
+a {
+  display: inline-block; /* makes it behave like a button */
+  background-color: #4e80c1; /* button blue */
+  color: white; /* white text */
+  padding: 10px 18px; /* button padding */
+  border-radius: 6px; /* rounded corners */
+  font-weight: 600;
+  text-decoration: none; /* remove underline */
+  cursor: pointer;
+  font-size: 15px;
+  margin: 5px 8px; /* spacing around links */
+  transition: 0.2s ease;
+}
+
+a:hover {
+  color: #2e5684;
+}
+
+/* -----------------------------------
+   TABLE STYLING
+--------------------------------------*/
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+  background: white;
+  border: 1px solid #c8d8f2;
+}
+
+th {
+  background-color: #4e80c1;
+  color: white;
+  padding: 12px;
+  border: 1px solid #c8d8f2;
+}
+
+td {
+  padding: 12px;
+  border: 1px solid #dee8f5;
+  background-color: #f7faff;
+}
+
+/* -----------------------------------
+   MESSAGE BOX
+--------------------------------------*/
+.message {
+  padding: 12px;
+  background: #d9e7fb;
+  border: 1px solid #b7cff2;
+  border-radius: 6px;
+  text-align: center;
+  margin-bottom: 15px;
+  font-weight: 600;
+  color: #1e1e1e;
+}
+
+/* -----------------------------------
+   LOGOUT BUTTON (top right)
+--------------------------------------*/
+.logout-btn {
+  float: right;
+  background-color: #3c6aa3;
+  padding: 8px 12px;
+  color: white;
+  border-radius: 6px;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.logout-btn:hover {
+  background-color: #2e5684;
+}
+
+/* -----------------------------------
+   FIELDSET & LEGEND STYLING
+--------------------------------------*/
+fieldset {
+  border: 3px solid #b0c7e8;
+  border-radius: 10px;
+  padding: 25px 30px 30px 30px;
+  margin: 30px 30px 30px 30px;
+  background-color: #f7faff;
+}
+
+legend {
+  padding: 6px 12px;
+  font-weight: 700;
+  color: #1e1e1e;
+  font-size: 18px;
+  border: 1px solid #b0c7e8;
+  border-radius: 6px;
+  background-color: #e3edfb;
+}
