@@ -60,7 +60,14 @@ PLACEMENTTRACKER/
 2. Create a database named `placementtracker` and import `PLACEMENTTRACKER/placementtracker.sql`.
 3. Update the DB credentials (`$host` / `$dbuser` / `$dbpass`) at the top of each PHP file if they differ from the defaults (`root`, no password).
 4. Place the `PLACEMENTTRACKER/` folder in your server's document root (e.g. `htdocs/`).
-5. Open `loginpage.php` in your browser, register an account, and start tracking applications.
+5. Open `loginpage.php` in your browser, register an account, and start tracking applications. Alternatively, log in with one of the demo accounts seeded by the SQL dump: `demo_user1` / `demo_password_1` (through `demo_user4` / `demo_password_4`).
+
+---
+
+## Security
+
+- Passwords are hashed with `password_hash()` / verified with `password_verify()` (bcrypt) — never stored or compared in plaintext.
+- All database queries use `mysqli` prepared statements with bound parameters, so user input is never concatenated directly into SQL.
 
 ---
 

@@ -2,7 +2,7 @@
 session_start();
 
 // User must login first
-if (!isset($_SESSION['name'])) {
+if (!isset($_SESSION['user_id'])) {
     header("Location: loginpage.php");
     exit();
 }
@@ -19,23 +19,14 @@ if ($conn->connect_error) {
     die("Connection failed: " . $conn->connect_error);
 }
 
-// Get logged-in user ID
-$user_name = $_SESSION['name'];
-$user_id = 0;
-
-$sql = "SELECT id FROM users WHERE name='$user_name' LIMIT 1";
-$result = $conn->query($sql);
-
-if ($result->num_rows > 0) {
-    $row = $result->fetch_assoc();
-    $user_id = $row['id'];
-}
+$user_id = (int)$_SESSION['user_id'];
 
 // Fetch applications belonging to the user
-$sql = "SELECT * FROM applications WHERE user_id='$user_id' ORDER BY event_date ASC";
-$result = $conn->query($sql);
+$stmt = $conn->prepare("SELECT * FROM applications WHERE user_id=? ORDER BY event_date ASC");
+$stmt->bind_param('i', $user_id);
+$stmt->execute();
+$result = $stmt->get_result();
 
-$conn->close();
 ?>
 
 <!DOCTYPE html>
@@ -49,7 +40,7 @@ $conn->close();
 <h2>Your Applications</h2>
 
 <center>
-<a href="dashboard.php">Back to Dashboard</a>  
+<a href="dashboard.php">Back to Dashboard</a>
 <a href="add_app.php">Add New Application</a>
 <br><br>
 
@@ -73,28 +64,27 @@ $conn->close();
     if ($result->num_rows > 0) {
         while ($row = $result->fetch_assoc()) {
             echo "<tr>";
-            echo "<td>".$row['id']."</td>";
-            echo "<td>".$row['company']."</td>";
-            echo "<td>".$row['role']."</td>";
-            echo "<td>".$row['apply_date']."</td>";
-            echo "<td>".$row['event_date']."</td>";
-            echo "<td>".$row['event_time']."</td>";
-            echo "<td>".$row['medium']."</td>";
-            echo "<td>".$row['location']."</td>";
-            echo "<td>".$row['status']."</td>";
-            echo "<td>".$row['notes']."</td>";
+            echo "<td>".htmlspecialchars($row['id'])."</td>";
+            echo "<td>".htmlspecialchars($row['company'])."</td>";
+            echo "<td>".htmlspecialchars($row['role'])."</td>";
+            echo "<td>".htmlspecialchars($row['apply_date'])."</td>";
+            echo "<td>".htmlspecialchars($row['event_date'])."</td>";
+            echo "<td>".htmlspecialchars($row['event_time'])."</td>";
+            echo "<td>".htmlspecialchars($row['medium'])."</td>";
+            echo "<td>".htmlspecialchars($row['location'])."</td>";
+            echo "<td>".htmlspecialchars($row['status'])."</td>";
+            echo "<td>".htmlspecialchars($row['notes'])."</td>";
 
-            // Edit page (you can create later)
-            echo "<td><a href='edit_app.php?id=".$row['id']."'>Edit</a></td>";
-
-            // Delete page (you can create later)
-            echo "<td><a href='delete_app.php?id=".$row['id']."'>Delete</a></td>";
+            echo "<td><a href='edit_app.php?id=".(int)$row['id']."'>Edit</a></td>";
+            echo "<td><a href='delete_app.php?id=".(int)$row['id']."'>Delete</a></td>";
 
             echo "</tr>";
         }
     } else {
         echo "<tr><td colspan='12'>No applications found.</td></tr>";
     }
+    $stmt->close();
+    $conn->close();
     ?>
 
 </table>

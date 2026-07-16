@@ -2,7 +2,7 @@
 session_start();
 
 // Only logged-in users can access
-if (!isset($_SESSION['name'])) {
+if (!isset($_SESSION['user_id'])) {
     header("Location: loginpage.php");
     exit();
 }
@@ -19,18 +19,7 @@ if ($conn->connect_error) {
     die("Connection failed: " . $conn->connect_error);
 }
 
-// Get logged in user ID using name
-$user_name = $_SESSION['name'];
-$user_id = 0;
-
-$sql = "SELECT id FROM users WHERE name='$user_name' LIMIT 1";
-$result = $conn->query($sql);
-
-if ($result->num_rows > 0) {
-    $row = $result->fetch_assoc();
-    $user_id = $row['id'];
-}
-
+$user_id = (int)$_SESSION['user_id'];
 $message = "";
 
 // When form is submitted
@@ -46,16 +35,16 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $status = $_POST['status'];
     $notes = $_POST['notes'];
 
-    // Insert query
-    $sql = "INSERT INTO applications (user_id, company, role, apply_date, event_date, event_time, medium, location, status, notes)
-            VALUES ('$user_id', '$company', '$role', '$apply_date', '$event_date', '$event_time', '$medium', '$location', '$status', '$notes')";
+    $stmt = $conn->prepare("INSERT INTO applications (user_id, company, role, apply_date, event_date, event_time, medium, location, status, notes)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+    $stmt->bind_param('isssssssss', $user_id, $company, $role, $apply_date, $event_date, $event_time, $medium, $location, $status, $notes);
 
-    if ($conn->query($sql) === TRUE) {
+    if ($stmt->execute()) {
         $message = "Application added successfully!";
     } else {
-        $message = "Error: " . $conn->error;
+        $message = "Error: " . $stmt->error;
     }
-
+    $stmt->close();
 }
 
 $conn->close();
@@ -71,9 +60,9 @@ $conn->close();
 
 <h2>Add New Application</h2>
 
-<?php 
+<?php
 if ($message != "") {
-    echo "<p><b>$message</b></p>";
+    echo "<p><b>" . htmlspecialchars($message) . "</b></p>";
 }
 ?>
 <center>

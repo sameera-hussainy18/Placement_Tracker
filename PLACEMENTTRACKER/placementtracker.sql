@@ -90,11 +90,12 @@ CREATE TABLE `users` (
 -- Dumping data for table `users`
 --
 
+-- Passwords below are bcrypt hashes of demo_password_1 .. demo_password_4 (see README for login credentials)
 INSERT INTO `users` (`id`, `name`, `email`, `password`, `created_at`) VALUES
-(6, 'demo_user1', 'demo_user1@example.com', 'demo_password_1', '2025-12-03 17:22:50.174363'),
-(7, 'demo_user2', 'demo_user2@example.com', 'demo_password_2', '2025-12-04 05:28:41.795021'),
-(8, 'demo_user3', 'demo_user3@example.com', 'demo_password_3', '2025-12-04 05:58:29.823059'),
-(9, 'demo_user4', 'demo_user4@example.com', 'demo_password_4', '2025-12-04 06:24:42.471742');
+(6, 'demo_user1', 'demo_user1@example.com', '$2b$10$u1/TOvfW8uhCZy03fZh/ZegDGrmcEUPQlaK80PSrh.kuLTV4f79zi', '2025-12-03 17:22:50.174363'),
+(7, 'demo_user2', 'demo_user2@example.com', '$2b$10$4v27KswM0A99DKeTGqaum.9/gTHocNRUxFppM298SDEXb6Q1Nd1FG', '2025-12-04 05:28:41.795021'),
+(8, 'demo_user3', 'demo_user3@example.com', '$2b$10$ygsknRnBJXV2X.I/HzXY..yUmwj/xbK9NN6C0rvYAhh.0GvGnbh2W', '2025-12-04 05:58:29.823059'),
+(9, 'demo_user4', 'demo_user4@example.com', '$2b$10$1akS0ajUs4MvvIFGYrzAWeY/HPpi7QTNpKFzZ0ONrO7v/8hpdTRAy', '2025-12-04 06:24:42.471742');
 
 --
 -- Indexes for dumped tables

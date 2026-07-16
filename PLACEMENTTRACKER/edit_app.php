@@ -1,7 +1,7 @@
 <?php
 // edit_app.php - very simple
 session_start();
-if (!isset($_SESSION['name'])) { header('Location: loginpage.php'); exit; }
+if (!isset($_SESSION['user_id'])) { header('Location: loginpage.php'); exit; }
 
 $host='localhost'; $dbuser='root'; $dbpass=''; $dbname='placementtracker';
 $conn = new mysqli($host,$dbuser,$dbpass,$dbname);
@@ -10,11 +10,7 @@ if ($conn->connect_error) die("DB error: ".$conn->connect_error);
 $id = isset($_GET['id']) ? (int)$_GET['id'] : (isset($_POST['id']) ? (int)$_POST['id'] : 0);
 if ($id <= 0) { header('Location: view_applications.php'); exit; }
 
-// user id
-$user_id = 0;
-$name = $_SESSION['name'];
-$res = $conn->query("SELECT id FROM users WHERE name='$name' LIMIT 1");
-if ($res && $r = $res->fetch_assoc()) $user_id = $r['id'];
+$user_id = (int)$_SESSION['user_id'];
 
 $msg = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -29,26 +25,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $status = $_POST['status'];
     $notes = $_POST['notes'];
 
-    // update
-    $sql = "UPDATE applications SET
-            company='$company', role='$role', apply_date='$apply_date',
-            event_date='$event_date', event_time='$event_time',
-            medium='$medium', location='$location', status='$status', notes='$notes'
-            WHERE id=$id AND user_id=$user_id";
-    if ($conn->query($sql) === TRUE) {
+    $stmt = $conn->prepare("UPDATE applications SET
+            company=?, role=?, apply_date=?,
+            event_date=?, event_time=?,
+            medium=?, location=?, status=?, notes=?
+            WHERE id=? AND user_id=?");
+    $stmt->bind_param('sssssssssii', $company, $role, $apply_date, $event_date, $event_time, $medium, $location, $status, $notes, $id, $user_id);
+
+    if ($stmt->execute()) {
+        $stmt->close();
+        $conn->close();
         header("Location: view_app.php?id=$id");
         exit;
     } else {
-        $msg = "Update error: " . $conn->error;
+        $msg = "Update error: " . $stmt->error;
+        $stmt->close();
     }
 }
 
 // fetch current values
 $app = null;
-if ($user_id) {
-    $r = $conn->query("SELECT * FROM applications WHERE id=$id AND user_id=$user_id LIMIT 1");
-    if ($r) $app = $r->fetch_assoc();
-}
+$stmt = $conn->prepare("SELECT * FROM applications WHERE id=? AND user_id=? LIMIT 1");
+$stmt->bind_param('ii', $id, $user_id);
+$stmt->execute();
+$r = $stmt->get_result();
+$app = $r->fetch_assoc();
+$stmt->close();
 
 $conn->close();
 ?>
@@ -64,7 +66,7 @@ $conn->close();
 <a href="dashboard.php">Dashboard</a><br><br>
 </center>
 <h2>Edit Application</h2>
-<?php if ($msg) echo "<p style='color:red;'>$msg</p>"; ?>
+<?php if ($msg) echo "<p style='color:red;'>" . htmlspecialchars($msg) . "</p>"; ?>
 <?php if (!$app): ?>
   <p>Not found.</p>
 <?php else: ?>
@@ -77,7 +79,7 @@ $conn->close();
   Event time: <input type="time" name="event_time" value="<?= $app['event_time'] ?>"><br><br>
   Medium: <input type="text" name="medium" value="<?= htmlspecialchars($app['medium']) ?>"><br><br>
   Location: <input type="text" name="location" value="<?= htmlspecialchars($app['location']) ?>"><br><br>
-  Status: 
+  Status:
   <select name="status">
     <option value="applied" <?= $app['status']=='applied'?'selected':'' ?>>applied</option>
     <option value="shortlisted" <?= $app['status']=='shortlisted'?'selected':'' ?>>shortlisted</option>

@@ -2,8 +2,8 @@
 session_start();
 
 $servername = "localhost";
-$username = "root"; 
-$password = ""; 
+$username = "root";
+$password = "";
 $dbname = "placementtracker";
 
 $conn = new mysqli($servername, $username, $password, $dbname);
@@ -12,20 +12,25 @@ if ($conn->connect_error) {
     die("Connection failed: " . $conn->connect_error);
 }
 
+$message = "";
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $name = $_POST['name'];
     $email = $_POST['email'];
-    $password = $_POST['password'];
+    $passwordHash = password_hash($_POST['password'], PASSWORD_DEFAULT);
 
-    $sql = "INSERT INTO users (name, email, password) VALUES ('$name', '$email', '$password')";
+    $stmt = $conn->prepare("INSERT INTO users (name, email, password) VALUES (?, ?, ?)");
+    $stmt->bind_param('sss', $name, $email, $passwordHash);
 
-    if ($conn->query($sql) === TRUE) {
+    if ($stmt->execute()) {
+        $stmt->close();
+        $conn->close();
         echo "Registration successful!";
         sleep(5);
         header("Location: loginpage.php");
         exit();
     } else {
-        echo "Error: " . $sql . "<br>" . $conn->error;
+        $message = "Error: " . $stmt->error;
+        $stmt->close();
     }
 }
 
@@ -38,25 +43,28 @@ $conn->close();
     <link rel="stylesheet" href="style.css">
     <script>
     function validateLogin() {
-    var name = document.getElementBYId("name").value;
-    var password = getElementBYId("password").value;
+    var name = document.getElementById("name").value;
+    var password = document.getElementById("password").value;
 
     if (name == "") {
         alert("Username cannot be empty");
-        return false;   
+        return false;
     }
 
     if (password == "") {
         alert("Password cannot be empty");
-        return false;   
+        return false;
     }
 
-    return true; 
+    return true;
 }
 </script>
 </head>
 <body>
     <h2>Registration</h2>
+    <?php if ($message !== ""): ?>
+      <center><p style="color:red;"><?= htmlspecialchars($message) ?></p></center>
+    <?php endif; ?>
     <center>
         <fieldset>
     <form method="post" action="" onsubmit="return validateLogin()">
@@ -71,7 +79,7 @@ $conn->close();
 
         <input type="submit" value="Register">
     </form>
-    
+
 </fieldset>
 </center>
 </body>

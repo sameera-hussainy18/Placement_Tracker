@@ -10,25 +10,31 @@ if ($conn->connect_error) {
     die("Connection failed: " . $conn->connect_error);
 }
 
+$loginError = "";
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $name = $_POST['name'];
     $password = $_POST['password'];
-    
-    $sql = "SELECT * FROM users WHERE name = '$name'";
-    $result = $conn->query($sql);
 
-    if ($result->num_rows > 0) {
-        $row = $result->fetch_assoc();
-        //if (password_verify($password, $row['password'])) {
-        if ($password == $row['password']) {
-            $_SESSION['name'] = $name;
+    $stmt = $conn->prepare("SELECT id, name, password FROM users WHERE name = ? LIMIT 1");
+    $stmt->bind_param('s', $name);
+    $stmt->execute();
+    $result = $stmt->get_result();
+
+    if ($row = $result->fetch_assoc()) {
+        if (password_verify($password, $row['password'])) {
+            $_SESSION['name'] = $row['name'];
+            $_SESSION['user_id'] = (int)$row['id'];
+            $stmt->close();
+            $conn->close();
             header("Location: dashboard.php");
             exit();
         } else {
-            echo "Invalid password!";
+            $loginError = "Invalid password!";
         }
+        $stmt->close();
     } else {
-        echo "Invalid username!";
+        $stmt->close();
+        $conn->close();
         header("Location: registration.php");
         exit();
     }
@@ -43,20 +49,20 @@ $conn->close();
     <link rel="stylesheet" href="style.css">
     <script>
     function validateLogin() {
-    var name = document.getElementBYId("name").value;
-    var password = getElementBYId("password").value;
+    var name = document.getElementById("name").value;
+    var password = document.getElementById("password").value;
 
     if (name == "") {
         alert("Username cannot be empty");
-        return false;   
+        return false;
     }
 
     if (password == "") {
         alert("Password cannot be empty");
-        return false;   
+        return false;
     }
 
-    return true; 
+    return true;
 }
 </script>
 </head>
@@ -70,6 +76,10 @@ $conn->close();
         <label for="password">Password:</label>
         <input type="password" name="password" id="password" required><br><br>
 
+        <?php if ($loginError): ?>
+          <p style="color:red;"><?= htmlspecialchars($loginError) ?></p>
+        <?php endif; ?>
+
         <input type="submit" value="Login">
     </form>
 
@@ -77,9 +87,7 @@ $conn->close();
     <div>
         <p>Are you a new user? Register here first:</p>
 
-     <form method="post" onsubmit="registration.php">
-            <input type="submit" value="REGISTER">
-    </form>
+        <a href="registration.php">REGISTER</a>
     </div>
 </fieldset>
 </center>

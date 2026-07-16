@@ -1,36 +1,46 @@
 <?php
 // delete_app.php - very simple
 session_start();
-if (!isset($_SESSION['name'])) { header('Location: loginpage.php'); exit; }
+if (!isset($_SESSION['user_id'])) { header('Location: loginpage.php'); exit; }
 
 $host='localhost'; $dbuser='root'; $dbpass=''; $dbname='placementtracker';
 $conn = new mysqli($host,$dbuser,$dbpass,$dbname);
 if ($conn->connect_error) die("DB error: ".$conn->connect_error);
 
 $id = isset($_GET['id']) ? (int)$_GET['id'] : (isset($_POST['id']) ? (int)$_POST['id'] : 0);
-$name = $_SESSION['name'];
-$user_id = 0;
-$res = $conn->query("SELECT id FROM users WHERE name='$name' LIMIT 1");
-if ($res && $r = $res->fetch_assoc()) $user_id = $r['id'];
+$user_id = (int)$_SESSION['user_id'];
 
 $msg = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $id > 0) {
     // delete reminders first (if any)
-    $conn->query("DELETE FROM reminders WHERE application_id=$id");
+    $stmt = $conn->prepare("DELETE FROM reminders WHERE application_id=?");
+    $stmt->bind_param('i', $id);
+    $stmt->execute();
+    $stmt->close();
+
     // delete application
-    if ($conn->query("DELETE FROM applications WHERE id=$id AND user_id=$user_id")) {
+    $stmt = $conn->prepare("DELETE FROM applications WHERE id=? AND user_id=?");
+    $stmt->bind_param('ii', $id, $user_id);
+    if ($stmt->execute()) {
+        $stmt->close();
+        $conn->close();
         header("Location: view_applications.php");
         exit;
     } else {
-        $msg = "Delete error: ".$conn->error;
+        $msg = "Delete error: " . $stmt->error;
+        $stmt->close();
     }
 }
 
 // fetch app for display
 $app = null;
-if ($user_id && $id > 0) {
-    $r = $conn->query("SELECT company, role FROM applications WHERE id=$id AND user_id=$user_id LIMIT 1");
-    if ($r) $app = $r->fetch_assoc();
+if ($id > 0) {
+    $stmt = $conn->prepare("SELECT company, role FROM applications WHERE id=? AND user_id=? LIMIT 1");
+    $stmt->bind_param('ii', $id, $user_id);
+    $stmt->execute();
+    $r = $stmt->get_result();
+    $app = $r->fetch_assoc();
+    $stmt->close();
 }
 
 $conn->close();
@@ -46,7 +56,7 @@ $conn->close();
         <center>
 <a href="view_applications.php">Back to list</a><br><br></center>
 <h2>Delete Application</h2>
-<?php if ($msg) echo "<p style='color:red;'>$msg</p>"; ?>
+<?php if ($msg) echo "<p style='color:red;'>" . htmlspecialchars($msg) . "</p>"; ?>
 <?php if (!$app): ?>
   <p>Application not found.</p>
 <?php else: ?>
