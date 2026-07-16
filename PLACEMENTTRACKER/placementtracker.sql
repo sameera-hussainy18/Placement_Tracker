@@ -91,10 +91,10 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `name`, `email`, `password`, `created_at`) VALUES
-(6, 'Sameera', '127018042@sastra.ac.in', 'sameera', '2025-12-03 17:22:50.174363'),
-(7, 'Khan', 'sammupattan.0915@gmail.com', 'khanam', '2025-12-04 05:28:41.795021'),
-(8, 'Airus', '127018060@sastra.ac.in', 'nandan', '2025-12-04 05:58:29.823059'),
-(9, 'Momina Tehjeen', 'momina2910@gmail.com', 'chutki', '2025-12-04 06:24:42.471742');
+(6, 'demo_user1', 'demo_user1@example.com', 'demo_password_1', '2025-12-03 17:22:50.174363'),
+(7, 'demo_user2', 'demo_user2@example.com', 'demo_password_2', '2025-12-04 05:28:41.795021'),
+(8, 'demo_user3', 'demo_user3@example.com', 'demo_password_3', '2025-12-04 05:58:29.823059'),
+(9, 'demo_user4', 'demo_user4@example.com', 'demo_password_4', '2025-12-04 06:24:42.471742');
 
 --
 -- Indexes for dumped tables
